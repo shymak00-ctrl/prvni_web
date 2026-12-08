@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="cs" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datový Server 24TB | Tým Yelnur, Adam, Maksym</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #060911;
+            --bg-surface: #0d1322;
+            --bg-card: rgba(19, 27, 46, 0.75);
+            --accent-primary: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: #e2e8f0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient pozadí s pulzujícími koulemi */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.35;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #2563eb, transparent 70%);
+            top: -120px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, #06b6d4, transparent 70%);
+            bottom: 10%;
+            right: -120px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 30px) scale(1.12); }
+        }
+
+        /* Navigace */
+        .navbar {
+            background: rgba(6, 9, 17, 0.82) !important;
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            transition: all 0.3s ease;
+        }
+
+        .nav-link {
+            color: #94a3b8 !important;
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 10px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-link:hover {
+            color: #fff !important;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Hero sekce */
+        .hero-section {
+            padding: 6rem 0 4.5rem;
+            position: relative;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 20%, #60a5fa 60%, #22d3ee 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .team-pill {
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #60a5fa;
+            backdrop-filter: blur(8px);
+            animation: pulseBorder 3s infinite;
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 18px 2px rgba(59, 130, 246, 0.25); }
+        }
+
+        /* Skleněné karty (Glassmorphism) */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(96, 165, 250, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(59, 130, 246, 0.12);
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Tabulka komponent */
+        .table-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .table {
+            --bs-table-bg: transparent;
+            --bs-table-hover-bg: rgba(59, 130, 246, 0.08);
+            border-color: var(--border-subtle);
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: rgba(10, 15, 28, 0.95);
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 1.15rem 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .table tbody tr {
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .table tbody td {
+            padding: 1.15rem 1.25rem;
+            vertical-align: middle;
+        }
+
+        .btn-shop {
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #60a5fa;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .btn-shop:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+            transform: scale(1.05);
+            box-shadow: 0 0 16px rgba(37, 99, 235, 0.5);
+        }
+
+        /* Graf rozpočtu */
+        .progress {
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.06);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Scroll Reveal animace */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambientní animované pozadí -->
+    <div class="ambient-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <!-- Horní navigace -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-white" href="#">
+                <i class="bi bi-hdd-rack-fill text-primary fs-4"></i>
+                <span>Server<span class="text-primary">Config</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item"><a class="nav-link" href="#profil">Zadání zákazníka</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#komponenty">Komponenty & Odkazy</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#rozpocet">Analýza rozpočtu</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== HERO SEKCE ==================== -->
+    <header class="hero-section text-center">
+        <div class="container">
+            <div class="d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill team-pill mb-4 reveal">
+                <i class="bi bi-people-fill"></i>
+                <span class="fw-semibold small">Autorský tým: Yelnur • Adam • Maksym</span>
+            </div>
+
+            <h1 class="display-3 fw-black gradient-text mb-3 reveal" style="transition-delay: 0.1s;">
+                Datový server & NAS úložiště
+            </h1>
+
+            <p class="lead text-secondary mx-auto mb-5 reveal" style="max-width: 700px; transition-delay: 0.2s;">
+                Návrh spolehlivé serverové sestavy s kapacitou <strong class="text-white">24 TB</strong> pro nepřetržitý provoz 24/7, centralizované zálohování dat a ochranu proti výpadkům proudu.
+            </p>
+
+            <!-- Rychlé metriky -->
+            <div class="row g-3 justify-content-center reveal" style="transition-delay: 0.3s;">
+                <div class="col-6 col-md-3">
+                    <div class="glass-card p-3 text-center">
+                        <div class="text-primary fw-extrabold fs-3">24 TB</div>
+                        <div class="text-secondary small">Disková kapacita (2× 12TB)</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="glass-card p-3 text-center">
+                        <div class="text-info fw-extrabold fs-3">6 jader</div>
+                        <div class="text-secondary small">AMD Ryzen 5 8600G</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="glass-card p-3 text-center">
+                        <div class="text-warning fw-extrabold fs-3">UPS 650VA</div>
+                        <div class="text-secondary small">Záložní ochrana napájení</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="glass-card p-3 text-center">
+                        <div class="text-success fw-extrabold fs-3"><span class="counter" data-target="38126">0</span> Kč</div>
+                        <div class="text-secondary small">Finální cena (Plán 39 000 Kč)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== PROFIL ZÁKAZNÍKA ==================== -->
+    <section id="profil" class="py-5">
+        <div class="container">
+            <div class="glass-card p-4 p-md-5 reveal">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-8">
+                        <span class="badge bg-primary bg-opacity-15 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill mb-3">
+                            <i class="bi bi-chat-left-quote-fill me-1"></i> Výstup z rozhovoru se zákazníkem
+                        </span>
+                        <h2 class="fw-bold text-white mb-3">Požadavky a situace klienta</h2>
+                        <p class="text-light opacity-75 mb-3" style="line-height: 1.75;">
+                            Zákazník potřebuje vybudovat vlastní dedikovaný <strong>datový server</strong> pro bezpečné ukládání a zálohování velkého objemu souborů s možností nepřetržitého provozu. Klíčovým požadavkem byla obrovská disková kapacita minimálně 20+ TB a maximální ochrana uložených dat.
+                        </p>
+                        <p class="text-secondary mb-0" style="line-height: 1.75;">
+                            Proto jsme navrhli konfiguraci bez zbytečné dedikované grafické karty (využívá výkonnou integrovanou grafiku v procesoru AMD Ryzen 5 8600G), což šetří rozpočet i spotřebu elektřiny. Ušetřené finance jsme investovali do dvou profesionálních serverových disků <strong>Seagate IronWolf 12TB</strong>, prostorné skříně <strong>Fractal Design Epoch XL</strong> a záložního zdroje <strong>UPS CyberPower</strong>.
+                        </p>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="p-4 rounded-4" style="background: rgba(10, 15, 28, 0.7); border: 1px solid var(--border-subtle);">
+                            <h6 class="fw-bold text-white mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                                <i class="bi bi-check2-circle text-success me-2"></i>Klíčové parametry
+                            </h6>
+                            <ul class="list-unstyled mb-0 small d-flex flex-column gap-3">
+                                <li class="d-flex justify-content-between">
+                                    <span class="text-secondary">Plánovaný rozpočet:</span>
+                                    <span class="fw-bold text-white">39 000 Kč</span>
+                                </li>
+                                <li class="d-flex justify-content-between">
+                                    <span class="text-secondary">Skutečná cena:</span>
+                                    <span class="fw-bold text-success">38 126 Kč</span>
+                                </li>
+                                <li class="d-flex justify-content-between">
+                                    <span class="text-secondary">Úspora proti plánu:</span>
+                                    <span class="fw-bold text-info">874 Kč</span>
+                                </li>
+                                <li class="d-flex justify-content-between">
+                                    <span class="text-secondary">Účel sestavy:</span>
+                                    <span class="fw-bold text-white">Datový server / NAS</span>
+                                </li>
+                                <li class="d-flex justify-content-between">
+                                    <span class="text-secondary">Provozní režim:</span>
+                                    <span class="fw-bold text-white">24/7 + UPS záloha</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TABULKA KOMPONENT ==================== -->
+    <section id="komponenty" class="py-5">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 reveal">
+                <div>
+                    <span class="text-primary fw-bold small text-uppercase tracking-wider">Hardware specifikace</span>
+                    <h2 class="fw-bold text-white mb-0">Rozpis komponent a odkazy na zdroje</h2>
+                </div>
+                <span class="text-secondary small mt-2 mt-md-0">
+                    <i class="bi bi-box-arrow-up-right text-primary me-1"></i> Všechny odkazy vedou přímo na stránky prodejců
+                </span>
+            </div>
+
+            <div class="table-container reveal">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width: 17%;">Komponenta</th>
+                                <th style="width: 26%;">Model a parametry</th>
+                                <th style="width: 33%;">Zdůvodnění výběru</th>
+                                <th class="text-end" style="width: 12%;">Cena</th>
+                                <th class="text-center" style="width: 12%;">Odkaz na zdroj</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-semibold text-primary">
+                                    <i class="bi bi-cpu me-2"></i>Procesor (CPU)
+                                </td>
+                                <td class="fw-bold text-white">AMD Ryzen 5 8600G</td>
+                                <td class="text-secondary small">6 jader / 12 vláken s integrovanou grafikou Radeon 760M – spolehlivý výkon pro server bez nutnosti kupovat GPU.</td>
+                                <td class="text-end fw-bold text-white text-nowrap">4 000 Kč</td>
+                                <td class="text-center">
+                                    <a href="https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8600g.html" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shop rounded-pill px-3 text-nowrap">
+                                        AMD.com <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-primary">
+                                    <i class="bi bi-motherboard me-2"></i>Základní deska
+                                </td>
+                                <td class="fw-bold text-white">ASUS ROG STRIX B550-F GAMING</td>
+                                <td class="text-secondary small">Kvalitní napájecí kaskáda, 2.5Gb LAN síťová karta a dostatek SATA/M.2 konektorů pro připojení disků.</td>
+                                <td class="text-end fw-bold text-white text-nowrap">1 750 Kč</td>
+                                <td class="text-center">
+                                    <a href="https://www.alza.cz/asus-rog-strix-b550-f-gaming-d5868849.htm?o=2" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shop rounded-pill px-3 text-nowrap">
+                                        Alza.cz <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-primary">
+                                    <i class="bi bi-memory me-2"></i>Operační paměť
+                                </td>
+                                <td class="fw-bold text-white">Kingston FURY 8GB DDR4 3200MHz CL16</td>
+                                <td class="text-secondary small">Stabilní paměťový modul Beast Black pro plynulý chod souborového systému a síťových služeb.</td>
+                                <td class="text-end fw-bold text-white text-nowrap">2 449 Kč</td>
+                                <td class="text-center">
+                                    <a href="https://www.alza.cz/kingston-fury-8gb-ddr4-3200mhz-cl16-beast-black-d6622627.htm?o=2" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shop rounded-pill px-3 text-nowrap">
+                                        Alza.cz <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr style="background: rgba(59, 130, 246, 0.05);">
+                                <td class="fw-semibold text-info">
+                                    <i class="bi bi-device-hdd-fill me-2"></i>Úložiště (24 TB)
+                                </td>
+                                <td class="fw-bold text-white">2× Seagate IronWolf 12TB</td>
+                                <td class="text-secondary small">Srdce datového serveru. Speciální NAS disky navržené pro nepřetržitý provoz 24/7 a vysokou spolehlivost.</td>
+                                <td class="text-end fw-bold text-info text-nowrap">24 000 Kč</td>
+                                <td class="text-center">
+                                    <a href="https://www.tsbohemia.cz/seagate-ironwolf-12tb_d336347" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shop rounded-pill px-3 text-nowrap">
+                                        TSBohemia <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-primary">
+                                    <i class="bi bi-plug-fill me-2"></i>Počítačový zdroj
+                                </td>
+                                <td class="fw-bold text-white">ADATA XPG PROBE 600W</td>
+                                <td class="text-secondary small">Spolehlivé napájení s dostatečnou rezervou pro rozběh více pevných disků současně.</td>
+                                <td class="text-end fw-bold text-white text-nowrap">949 Kč</td>
+                                <td class="text-center">
+                                    <a href="https://www.alza.cz/adata-xpg-probe-600w-d12710889.htm" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shop rounded-pill px-3 text-nowrap">
+                                        Alza.cz <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-primary">
+                                    <i class="bi bi-pc me-2"></i>Počítačová skříň
+                                </td>
+                                <td class="fw-bold text-white">Fractal Design Epoch XL Black Solid</td>
+                                <td class="text-secondary small">Prostorná skříň s výborným prouděním vzduchu a množstvím pozic pro další budoucí disky.</td>
+                                <td class="text-end fw-bold text-white text-nowrap">2 349 Kč</td>
+                                <td class="text-center">
+                                    <a href="https://www.alza.cz/fractal-design-epoch-xl-black-solid-d13172645.htm" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shop rounded-pill px-3 text-nowrap">
+                                        Alza.cz <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-warning">
+                                    <i class="bi bi-battery-charging me-2"></i>Záložní zdroj (UPS)
+                                </td>
+                                <td class="fw-bold text-white">CyberPower UT650EG-FR</td>
+                                <td class="text-secondary small">Klíčová ochrana proti ztrátě dat a poškození disků při náhlém výpadku elektrického proudu.</td>
+                                <td class="text-end fw-bold text-white text-nowrap">1 129 Kč</td>
+                                <td class="text-center">
+                                    <a href="https://www.alza.cz/cyberpower-ut650eg-fr-levne-d5530894.htm?o=18" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shop rounded-pill px-3 text-nowrap">
+                                        Alza.cz <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-secondary">
+                                    <i class="bi bi-tools me-2"></i>Další & Rezerva
+                                </td>
+                                <td class="fw-bold text-white">SATA kabeláž a instalační rezerva</td>
+                                <td class="text-secondary small">Vyhrazená částka z rozpočtu (1 000 Kč další + 500 Kč rezerva) pro propojovací kabely a příslušenství.</td>
+                                <td class="text-end fw-bold text-white text-nowrap">1 500 Kč</td>
+                                <td class="text-center">
+                                    <a href="https://www.alza.cz/kabely-a-konektory/18849583.htm" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-shop rounded-pill px-3 text-nowrap">
+                                        Alza.cz <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: rgba(10, 15, 28, 0.95);">
+                                <td colspan="3" class="text-end fw-bold text-secondary py-4">
+                                    CELKOVÁ CENA SESTAVY (Plán: 39 000 Kč):
+                                </td>
+                                <td class="text-end fw-black text-success fs-4 py-4 text-nowrap">
+                                    38 126 Kč
+                                </td>
+                                <td class="text-center py-4">
+                                    <span class="badge bg-success bg-opacity-15 text-success border border-success border-opacity-25 px-2 py-1">
+                                        -874 Kč pod plánem
+                                    </span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ANALÝZA ROZPOČTU ==================== -->
+    <section id="rozpocet" class="py-5 mb-5">
+        <div class="container">
+            <div class="glass-card p-4 p-md-5 reveal">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-5">
+                        <span class="badge bg-info bg-opacity-15 text-info border border-info border-opacity-25 px-3 py-2 rounded-pill mb-3">
+                            <i class="bi bi-pie-chart-fill me-1"></i> Finanční bilance
+                        </span>
+                        <h3 class="fw-bold text-white mb-3">Rozložení investice v rozpočtu</h3>
+                        <p class="text-secondary small mb-4" style="line-height: 1.7;">
+                            V souladu s účelem datového serveru směřuje největší část rozpočtu (<strong class="text-white">63 % reálných nákladů</strong>) přímo do vysokokapacitních pevných disků Seagate IronWolf. Díky integrované grafice v procesoru jsme ušetřili 15 % rozpočtu plánovaného na GPU.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <div class="p-3 rounded-3 flex-grow-1" style="background: rgba(255,255,255,0.03);">
+                                <div class="text-secondary small">Plán</div>
+                                <div class="fw-bold text-white fs-5">39 000 Kč</div>
+                            </div>
+                            <div class="p-3 rounded-3 flex-grow-1" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2);">
+                                <div class="text-success small">Realita</div>
+                                <div class="fw-bold text-success fs-5">38 126 Kč</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="d-flex flex-column gap-3" id="budget-bars">
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold text-white">Úložiště (2× Seagate IronWolf 12TB)</span>
+                                    <span class="text-info fw-bold">24 000 Kč (63,0 %)</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-info" data-width="63%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold text-white">Procesor (AMD Ryzen 5 8600G)</span>
+                                    <span class="text-primary fw-bold">4 000 Kč (10,5 %)</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-primary" data-width="10.5%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold text-white">Operační paměť (Kingston FURY 8GB)</span>
+                                    <span class="text-primary fw-bold">2 449 Kč (6,4 %)</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-primary" data-width="6.4%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold text-white">Skříň (Fractal Design Epoch XL)</span>
+                                    <span class="text-primary fw-bold">2 349 Kč (6,2 %)</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-primary" data-width="6.2%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold text-white">Základní deska (B550)</span>
+                                    <span class="text-primary fw-bold">1 750 Kč (4,6 %)</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-primary" data-width="4.6%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold text-white">UPS + Zdroj + Rezerva</span>
+                                    <span class="text-warning fw-bold">3 578 Kč (9,3 %)</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-warning" data-width="9.3%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Patička -->
+    <footer class="border-top border-secondary border-opacity-25 py-4 text-center text-secondary small">
+        <div class="container">
+            <p class="mb-1 text-white fw-semibold">Datový server 24 TB — Tým: Yelnur, Adam, Maksym</p>
+            <span>Školní projekt – Prezentace počítačové sestavy &copy; 2026</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Animace při scrollu a počítadlo -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Scroll Reveal animace
+            const reveals = document.querySelectorAll(".reveal");
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+
+                        // Spuštění animace progress barů v sekci rozpočtu
+                        if (entry.target.querySelector("#budget-bars")) {
+                            entry.target.querySelectorAll(".progress-bar").forEach(bar => {
+                                bar.style.width = bar.getAttribute("data-width");
+                            });
+                        }
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            reveals.forEach(el => observer.observe(el));
+
+            // 2. Animované počítadlo celkové ceny
+            const counters = document.querySelectorAll(".counter");
+            counters.forEach(counter => {
+                const target = +counter.getAttribute("data-target");
+                const duration = 1600;
+                const startTime = performance.now();
+
+                function updateCounter(currentTime) {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    // Ease-out efekt
+                    const easeOut = 1 - Math.pow(1 - progress, 3);
+                    const currentVal = Math.floor(easeOut * target);
+                    counter.textContent = currentVal.toLocaleString("cs-CZ");
+
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target.toLocaleString("cs-CZ");
+                    }
+                }
+                requestAnimationFrame(updateCounter);
+            });
+        });
+    </script>
+</body>
+</html>
