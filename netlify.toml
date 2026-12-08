@@ -1,0 +1,8 @@
+[build]
+  publish = "."
+
+# Keep the original file URL working
+[[redirects]]
+  from = "/web_Shyshunov_Tulegenov_APS.html"
+  to = "/"
+  status = 301
